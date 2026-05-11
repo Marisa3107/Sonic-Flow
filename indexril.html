@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sonic-Flow — Where Music Meets Soul</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="stylefix.css" />
+  <!-- Supabase CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <!-- ═══════ LOADING SCREEN ═══════ -->
+  <div id="sf-loader">
+    <div id="sf-loader-inner">
+      <div id="sf-loader-logo">
+        <span class="sf-logo-dev">Sonic</span><span class="sf-logo-zone">-Flow</span>
+      </div>
+      <div id="sf-loader-bar-wrap">
+        <div id="sf-loader-bar"></div>
+      </div>
+      <div id="sf-loader-text">Memuat pengalaman terbaik...</div>
+    </div>
+  </div>
+
+  <!-- CURSOR -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- NAV -->
+  <nav id="main-nav">
+    <a id="nav-logo" href="#home">Sonic-Flow</a>
+    <ul id="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#musik">Musik</a></li>
+      <li><a href="#minigame">Mini Game</a></li>
+      <li><a href="#practice">Practice</a></li>
+      <li><a href="#journal">Journal</a></li>
+      <li><a href="#programer">Programer</a></li>
+      <li><a href="#info">Info</a></li>
+    </ul>
+    <button id="nav-auth-btn" onclick="openAuthModal()">
+      <span id="nav-auth-icon">♩</span>
+      <span id="nav-auth-label">Login</span>
+    </button>
+    <button id="theme-toggle-btn" aria-label="Toggle theme" onclick="toggleTheme()">
+      <span id="theme-icon">🌙</span>
+    </button>
+    <button id="hamburger-btn" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+  <div id="nav-overlay"></div>
+  <div id="mobile-drawer" role="dialog" aria-label="Navigation menu">
+    <button id="drawer-close" aria-label="Close menu">✕</button>
+    <div id="drawer-logo">Sonic-Flow</div>
+    <ul id="drawer-links">
+      <li><a href="#home"      onclick="closeDrawer()">Home</a></li>
+      <li><a href="#musik"     onclick="closeDrawer()">Musik</a></li>
+      <li><a href="#minigame"  onclick="closeDrawer()">Mini Game</a></li>
+      <li><a href="#practice"  onclick="closeDrawer()">Practice</a></li>
+      <li><a href="#journal"   onclick="closeDrawer()">Journal</a></li>
+      <li><a href="#programer" onclick="closeDrawer()">Programer</a></li>
+      <li><a href="#info"      onclick="closeDrawer()">Info</a></li>
+    </ul>
+    <button id="drawer-auth-btn" onclick="openAuthModal(); closeDrawer()">♩ Login / Daftar</button>
+  </div>
+
+  <!-- ══════════════════════════════
+       AUTH MODAL (Login / Register)
+  ══════════════════════════════ -->
+  <div id="auth-modal-overlay" onclick="closeAuthModal()"></div>
+  <div id="auth-modal" role="dialog" aria-label="Login atau Daftar">
+    <button id="auth-modal-close" onclick="closeAuthModal()" aria-label="Tutup">✕</button>
+
+    <div id="auth-modal-logo">Sonic-Flow</div>
+    <p id="auth-modal-sub">Masuk untuk menyimpan jurnalmu</p>
+
+    <!-- Tab Toggle -->
+    <div id="auth-tabs">
+      <button class="auth-tab active" id="tab-login"    onclick="switchAuthTab('login')">Masuk</button>
+      <button class="auth-tab"        id="tab-register" onclick="switchAuthTab('register')">Daftar</button>
+    </div>
+
+    <!-- Form -->
+    <div id="auth-form-wrap">
+      <div class="auth-field">
+        <label for="auth-username">Username</label>
+        <input type="text" id="auth-username" placeholder="contoh: renno_sf" autocomplete="username" maxlength="30" />
+      </div>
+      <div class="auth-field">
+        <label for="auth-password">Password</label>
+        <div class="auth-pw-wrap">
+          <input type="password" id="auth-password" placeholder="Minimal 6 karakter" autocomplete="current-password" />
+          <button type="button" id="auth-pw-toggle" onclick="togglePasswordVisibility()" aria-label="Show password">👁</button>
+        </div>
+      </div>
+      <div id="auth-error" class="auth-msg error" style="display:none;"></div>
+      <div id="auth-success" class="auth-msg success" style="display:none;"></div>
+      <button id="auth-submit-btn" onclick="handleAuthSubmit()">
+        <span id="auth-btn-text">Masuk</span>
+        <span id="auth-btn-spinner" style="display:none;">⟳</span>
+      </button>
+      <div id="auth-switch-hint">
+        Belum punya akun? <button onclick="switchAuthTab('register')">Daftar sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ HOME ═══════ -->
+  <section id="home">
+    <canvas id="rain-canvas"></canvas>
+
+    <!-- Animated SVG blob that follows cursor -->
+    <svg id="blob-svg" viewBox="0 0 340 340" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="blobG" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#C9A84C" stop-opacity="0.28"/>
+          <stop offset="60%"  stop-color="#1a5c36" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="#062C1D" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="170" cy="170" rx="145" ry="130" fill="url(#blobG)"/>
+      <g id="wave-group" fill="none" stroke="#C9A84C" stroke-width="1.5" opacity="0.45">
+        <path id="wv1" d=""/>
+        <path id="wv2" d=""/>
+        <path id="wv3" d=""/>
+      </g>
+    </svg>
+
+    <div id="home-content">
+      <p class="eyebrow">Feel Every Beat</p>
+      <h1>Where Music<br>Meets <em>Soul</em></h1>
+      <p class="hero-sub">Discover playlists curated for your mood, test your music knowledge, and vibe with the crew behind it all.</p>
+      <a class="btn-outline" href="#musik">Explore Now</a>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ═══════ MUSIK ═══════ -->
+  <section id="musik">
+    <h2 class="s-title">Music <em>Moods</em></h2>
+    <p class="s-sub">Choose your vibe — we'll set the soundtrack.</p>
+
+<div id="mood-grid">
+      <div class="mood-card" data-mood="sad" onclick="selectMood(this,'sad')">
+        <span class="mood-glyph">♩</span>
+        <span class="mood-word">melancholy</span>
+        <span class="mood-label">Sad</span>
+        <span class="mood-desc">Let the tears flow with music</span>
+      </div>
+      <div class="mood-card" data-mood="happy" onclick="selectMood(this,'happy')">
+        <span class="mood-glyph">♪</span>
+        <span class="mood-word">euphoria</span>
+        <span class="mood-label">Happy</span>
+        <span class="mood-desc">Bright energy, brighter days</span>
+      </div>
+      <div class="mood-card" data-mood="angry" onclick="selectMood(this,'angry')">
+        <span class="mood-glyph">♯</span>
+        <span class="mood-word">intensity</span>
+        <span class="mood-label">Angry</span>
+        <span class="mood-desc">Channel the fire within</span>
+      </div>
+      <div class="mood-card" data-mood="bored" onclick="selectMood(this,'bored')">
+        <span class="mood-glyph">♫</span>
+        <span class="mood-word">wandering</span>
+        <span class="mood-label">Bored</span>
+        <span class="mood-desc">Drift into another world</span>
+      </div>
+    </div>
+
+    <div id="spotify-wrap">
+      <div id="spotify-ph">
+        ↑ Pilih mood kamu untuk load playlist<br>
+        <small style="opacity:0.6; font-size:0.78rem;">Setelah kamu isi Spotify Playlist ID di script, embed akan muncul di sini</small>
+      </div>
+      <div id="spotify-embed"></div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ═══════ MINI GAME ═══════ -->
+  <section id="minigame">
+    <h2 class="s-title">Guess the <em>Song</em></h2>
+    <p class="s-sub">Seberapa hafal kamu sama lagu hits? Buktikan!</p>
+
+    <div id="game-box">
+
+      <div id="game-player">
+        <button id="play-btn" onclick="togglePlay()">▶</button>
+        <div id="song-info">
+          <div id="song-title">Tekan play untuk mulai</div>
+          <div id="song-artist">—</div>
+        </div>
+      </div>
+
+      <div id="progress-bar"><div id="progress-fill"></div></div>
+      <div id="progress-time">0:00 / 0:30</div>
+
+      <div id="visualizer-wrap">
+        <canvas id="viz-canvas"></canvas>
+        <div id="viz-idle"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+
+      <div id="question">Lagu apa yang sedang diputar?</div>
+      <div id="answers"></div>
+
+      <div id="scoreboard">
+        <div class="sc-item"><span class="sc-num" id="sc-score">0</span><span class="sc-lbl">Score</span></div>
+        <div class="sc-item"><span class="sc-num" id="sc-streak">0</span><span class="sc-lbl">Streak</span></div>
+        <div class="sc-item"><span class="sc-num" id="sc-round">1</span><span class="sc-lbl">Round</span></div>
+        <div class="sc-item"><span class="sc-num" id="sc-total">10</span><span class="sc-lbl">Total</span></div>
+        <div class="sc-item sc-item--highlight">
+          <span class="sc-num" id="sc-highscore">0</span>
+          <span class="sc-lbl">Best ★</span>
+        </div>
+      </div>
+    </div>
+    <div id="particle-burst" aria-hidden="true"></div>
+
+    <div id="feedback-pop"></div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ═══════ MEMORY CARD GAME ═══════ -->
+  <section id="memorygame">
+    <h2 class="s-title">Memory <em>Card</em></h2>
+    <p class="s-sub">Cocokkan semua kartu — Uji daya ingatmu!</p>
+
+    <div class="mc-game-container">
+      <div class="mc-game-header">
+        <div class="mc-level-badge" id="mc-levelBadge">LEVEL 1</div>
+        <div class="mc-score-timer">
+          <div class="mc-score-box">SKOR: <span id="mc-scoreValue">0</span></div>
+          <div class="mc-timer-box">⏱ WAKTU: <span id="mc-timerValue">00:00</span></div>
+        </div>
+        <button class="mc-restart-btn" id="mc-restartBtn">MULAI ULANG</button>
+      </div>
+
+      <div class="mc-level-progress" id="mc-progressContainer"></div>
+      <div class="mc-cards-grid" id="mc-cardsGrid"></div>
+      <div id="mc-difficultyInfo" style="text-align:center; color:var(--muted); margin-top:10px; font-size:0.88rem;"></div>
+    </div>
+
+    <div id="mc-overlay" class="mc-overlay">
+      <div class="mc-popup">
+        <h2 id="mc-popupTitle">LEVEL COMPLETE!</h2>
+        <p id="mc-popupMessage">Klik tombol untuk lanjut</p>
+        <button id="mc-nextLevelBtn" class="mc-next-btn">LANJUT</button>
+      </div>
+    </div>
+
+    <div id="mc-toast" class="mc-toast"></div>
+  </section>
+
+  <script>
+  (function() {
+    const MC_LEVELS = [
+      { name: "LEVEL 1", pairs: 4, cols: 4 },
+      { name: "LEVEL 2", pairs: 6, cols: 4 },
+      { name: "LEVEL 3", pairs: 8, cols: 4 },
+      { name: "LEVEL 4", pairs: 10, cols: 5 },
+      { name: "LEVEL 5", pairs: 12, cols: 6 }
+    ];
+    const MC_MAX_LEVEL = MC_LEVELS.length;
+
+    let mc_currentLevel = 0;
+    let mc_cards = [];
+    let mc_openedIndexes = [];
+    let mc_locked = false;
+    let mc_score = 0;
+    let mc_seconds = 0;
+    let mc_timer = null;
+    let mc_matchedPairs = 0;
+    let mc_gameRunning = true;
+
+    const mc_grid = document.getElementById("mc-cardsGrid");
+    const mc_levelBadge = document.getElementById("mc-levelBadge");
+    const mc_scoreSpan = document.getElementById("mc-scoreValue");
+    const mc_timerSpan = document.getElementById("mc-timerValue");
+    const mc_restartBtn = document.getElementById("mc-restartBtn");
+    const mc_progressContainer = document.getElementById("mc-progressContainer");
+    const mc_overlay = document.getElementById("mc-overlay");
+    const mc_popupTitle = document.getElementById("mc-popupTitle");
+    const mc_popupMessage = document.getElementById("mc-popupMessage");
+    const mc_nextLevelBtn = document.getElementById("mc-nextLevelBtn");
+    const mc_toast = document.getElementById("mc-toast");
+    const mc_difficultyInfo = document.getElementById("mc-difficultyInfo");
+
+    function mc_showToast(msg) {
+      mc_toast.innerText = msg;
+      mc_toast.classList.add("mc-show");
+      setTimeout(() => mc_toast.classList.remove("mc-show"), 1200);
+    }
+
+    function mc_formatTime(sec) {
+      let m = Math.floor(sec / 60);
+      let s = sec % 60;
+      return `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+    }
+
+    function mc_updateTimerUI() { mc_timerSpan.innerText = mc_formatTime(mc_seconds); }
+    function mc_updateScoreUI() { mc_scoreSpan.innerText = mc_score; }
+
+    function mc_stopTimer() { if (mc_timer) { clearInterval(mc_timer); mc_timer = null; } }
+    function mc_startTimer() {
+      if (mc_timer) mc_stopTimer();
+      mc_timer = setInterval(() => {
+        if (mc_gameRunning && !mc_locked) {
+          mc_seconds++;
+          mc_updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    function mc_shootConfetti() {
+      if (window.canvasConfetti) {
+        window.canvasConfetti({ particleCount: 180, spread: 360, origin: { x: 0.5, y: 0.5 }, startVelocity: 25, colors: ['#ffd700','#ff6b6b','#4ecdc4','#95e77a','#ff8c42'], decay: 0.9 });
+        setTimeout(() => { window.canvasConfetti({ particleCount: 250, spread: 360, origin: { x: 0.5, y: 0.5 }, startVelocity: 30, colors: ['#ffd700','#ff6b6b','#4ecdc4','#95e77a','#ff8c42','#e74c3c'], decay: 0.85 }); }, 150);
+        setTimeout(() => { window.canvasConfetti({ particleCount: 300, spread: 360, origin: { x: 0.5, y: 0.5 }, startVelocity: 35, colors: ['#FFD700','#FF6B6B','#4ECDC4','#FFE66D','#FF8C42','#E74C3C','#2ECC71'], decay: 0.8 }); }, 350);
+      } else {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1';
+        s.onload = () => mc_shootConfetti();
+        document.head.appendChild(s);
+      }
+    }
+
+    function mc_showFloatingText(text) {
+      const div = document.createElement('div');
+      div.className = 'mc-floating-level';
+      div.innerText = text;
+      document.body.appendChild(div);
+      setTimeout(() => { if (div && div.remove) div.remove(); }, 1200);
+    }
+
+    function mc_generateCards(pairsCount) {
+      const icons = ["javascript","css","hello word","react","github","ctrl + v","FUNK","html","ctrl + c","pyhton","php","laravel"];
+      let selected = [];
+      for (let i = 0; i < pairsCount; i++) selected.push(icons[i % icons.length]);
+      let deck = [...selected, ...selected];
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function mc_buildBoard() {
+      const level = MC_LEVELS[mc_currentLevel];
+      const pairs = level.pairs;
+      const cols = level.cols;
+      const iconsList = mc_generateCards(pairs);
+
+      mc_cards = [];
+      mc_openedIndexes = [];
+      mc_locked = false;
+      mc_matchedPairs = 0;
+      mc_gameRunning = true;
+
+      for (let i = 0; i < iconsList.length; i++) {
+        mc_cards.push({ id: i, icon: iconsList[i], matched: false, flipped: false });
+      }
+
+      mc_grid.style.display = "grid";
+      mc_grid.style.gridTemplateColumns = `repeat(${cols}, minmax(60px, 90px))`;
+      mc_grid.innerHTML = "";
+
+      mc_cards.forEach((card, idx) => {
+        const cardDiv = document.createElement("div");
+        cardDiv.className = "mc-card";
+        if (card.matched) cardDiv.classList.add("mc-matched");
+
+        const inner = document.createElement("div");
+        inner.className = "mc-card-inner";
+
+        const front = document.createElement("div");
+        front.className = "mc-card-front";
+        front.innerText = card.icon;
+
+        const back = document.createElement("div");
+        back.className = "mc-card-back";
+
+        inner.appendChild(back);
+        inner.appendChild(front);
+        cardDiv.appendChild(inner);
+
+        cardDiv.addEventListener("click", () => {
+          if (!mc_gameRunning) return;
+          if (mc_locked) return;
+          if (card.matched) return;
+          if (card.flipped) return;
+          if (mc_openedIndexes.length >= 2) return;
+
+          card.flipped = true;
+          cardDiv.classList.add("mc-flipped");
+          mc_openedIndexes.push(idx);
+
+          if (mc_openedIndexes.length === 2) {
+            mc_locked = true;
+            mc_checkMatch();
+          }
+        });
+
+        card.element = cardDiv;
+        mc_grid.appendChild(cardDiv);
+      });
+
+      mc_difficultyInfo.innerHTML = ` ${pairs} pasang kartu | Total: ${pairs * 2} kartu`;
+    }
+
+    function mc_closeCard(index) {
+      const card = mc_cards[index];
+      if (!card.flipped) return;
+      card.flipped = false;
+      card.element.classList.remove("mc-flipped");
+    }
+
+    function mc_checkMatch() {
+      const idx1 = mc_openedIndexes[0];
+      const idx2 = mc_openedIndexes[1];
+      const card1 = mc_cards[idx1];
+      const card2 = mc_cards[idx2];
+
+      if (card1.icon === card2.icon) {
+        card1.matched = true;
+        card2.matched = true;
+        card1.element.classList.add("mc-matched");
+        card2.element.classList.add("mc-matched");
+        mc_score += 10;
+        mc_updateScoreUI();
+        mc_matchedPairs++;
+        mc_showToast(" MATCH! +10");
+        mc_openedIndexes = [];
+        mc_locked = false;
+        if (mc_matchedPairs === MC_LEVELS[mc_currentLevel].pairs) mc_levelComplete();
+      } else {
+        mc_showToast(" NOT MATCH!");
+        setTimeout(() => {
+          if (!mc_cards[idx1].matched) mc_closeCard(idx1);
+          if (!mc_cards[idx2].matched) mc_closeCard(idx2);
+          mc_openedIndexes = [];
+          mc_locked = false;
+        }, 600);
+      }
+    }
+
+    function mc_levelComplete() {
+      mc_gameRunning = false;
+      mc_stopTimer();
+      const isLastLevel = (mc_currentLevel === MC_MAX_LEVEL - 1);
+      mc_shootConfetti();
+      if (isLastLevel) {
+        mc_showFloatingText("VICTORY!");
+        mc_popupTitle.innerHTML = "CHAMPION!";
+        mc_popupMessage.innerHTML = `Final Score: ${mc_score} | Time: ${mc_formatTime(mc_seconds)}`;
+        mc_nextLevelBtn.innerHTML = "PLAY AGAIN";
+        mc_nextLevelBtn.classList.add("mc-victory-btn");
+      } else {
+        mc_showFloatingText(`NEXT ${MC_LEVELS[mc_currentLevel + 1].name}`);
+        mc_popupTitle.innerHTML = `LEVEL ${mc_currentLevel + 1} COMPLETE!`;
+        mc_popupMessage.innerHTML = `Score: ${mc_score} | Time: ${mc_formatTime(mc_seconds)}`;
+        mc_nextLevelBtn.innerHTML = `PLAY LEVEL ${mc_currentLevel + 2} `;
+        mc_nextLevelBtn.classList.remove("mc-victory-btn");
+      }
+      mc_overlay.classList.add("mc-show-overlay");
+    }
+
+    function mc_goToNextLevel() {
+      mc_overlay.classList.remove("mc-show-overlay");
+      const isLastLevel = (mc_currentLevel === MC_MAX_LEVEL - 1);
+      if (isLastLevel) { mc_fullRestart(); } else { mc_currentLevel++; mc_loadLevel(); }
+    }
+
+    function mc_loadLevel() {
+      mc_stopTimer();
+      mc_seconds = 0;
+      mc_updateTimerUI();
+      mc_openedIndexes = [];
+      mc_locked = false;
+      mc_matchedPairs = 0;
+      mc_gameRunning = true;
+      mc_levelBadge.innerHTML = MC_LEVELS[mc_currentLevel].name;
+      mc_updateProgress();
+      mc_buildBoard();
+      mc_startTimer();
+      mc_showToast(`${MC_LEVELS[mc_currentLevel].name}`);
+    }
+
+    function mc_fullRestart() {
+      mc_stopTimer();
+      mc_currentLevel = 0;
+      mc_score = 0;
+      mc_seconds = 0;
+      mc_matchedPairs = 0;
+      mc_updateScoreUI();
+      mc_updateTimerUI();
+      mc_gameRunning = true;
+      mc_levelBadge.innerHTML = MC_LEVELS[0].name;
+      mc_updateProgress();
+      mc_buildBoard();
+      mc_startTimer();
+      mc_overlay.classList.remove("mc-show-overlay");
+      mc_showToast("RESTART ");
+    }
+
+    function mc_updateProgress() {
+      mc_progressContainer.innerHTML = "";
+      for (let i = 0; i < MC_MAX_LEVEL; i++) {
+        const dot = document.createElement("div");
+        dot.classList.add("mc-progress-dot");
+        if (i === mc_currentLevel) dot.classList.add("mc-active");
+        if (i < mc_currentLevel) dot.classList.add("mc-completed");
+        mc_progressContainer.appendChild(dot);
+      }
+    }
+
+    mc_restartBtn.addEventListener("click", () => { mc_fullRestart(); });
+    mc_nextLevelBtn.addEventListener("click", () => { mc_goToNextLevel(); });
+
+    mc_currentLevel = 0;
+    mc_score = 0;
+    mc_seconds = 0;
+    mc_matchedPairs = 0;
+    mc_updateScoreUI();
+    mc_updateTimerUI();
+    mc_levelBadge.innerHTML = MC_LEVELS[0].name;
+    mc_updateProgress();
+    mc_buildBoard();
+    mc_startTimer();
+    mc_gameRunning = true;
+  })();
+  </script>
+
+  <div class="section-divider"></div>
+
+  <!-- ═══════ JUNGLE SPIRIT MINI GAME ═══════ -->
+  <section id="jungle-spirit">
+    <h2 class="s-title">Jungle <em>Spirit!</em></h2>
+    <p class="s-sub">Jelajahi hutan mistis, loncat dari platform ke platform, kumpulkan kristal, dan capai portal!</p>
+
+    <style>
+/* =====================================================
+   FOREST SPIRIT — style.css
+   Deep teal-blue jungle pixel art aesthetic
+   ===================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+#jungle-game-wrapper * { box-sizing:border-box; }
+
+/* html/body scoped out */
+
+#jungle-wrapper {
+  display: flex; flex-direction: column; align-items: center;
+  box-shadow: 0 0 80px #0a4a6a66;
+}
+
+/* HUD */
+#jungle-hud {
+  width: 800px;
+  background: #091422;
+  border: 3px solid #1a5a7a;
+  border-bottom: 2px solid #0f3a52;
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  gap: 8px;
+}
+
+.hud-center { flex:1; text-align:center; }
+
+.game-title {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #ffd84a;
+  text-shadow: 0 0 12px #ffd84a99, 2px 2px #aa7700;
+  animation: titlePulse 2.5s ease-in-out infinite alternate;
+}
+@keyframes titlePulse {
+  from { opacity:0.8; } to { opacity:1; }
+}
+
+.hud-block { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:80px; }
+.hud-label { font-size:7px; color:#2a6a8a; letter-spacing:2px; }
+
+.hud-val { font-size:12px; font-weight:bold; }
+.hud-val.lives { color:#ff5577; text-shadow:0 0 6px #ff557799; }
+.hud-val.gems  { color:#44eeff; text-shadow:0 0 6px #44eeff88; }
+.hud-val.score { color:#ffd84a; text-shadow:0 0 6px #ffd84a88; }
+.hud-val.time  { color:#aaffaa; text-shadow:0 0 6px #aaffaa66; }
+
+/* Canvas */
+#jungle-canvas {
+  display: block; image-rendering: pixelated; cursor: none;
+  border-left: 3px solid #1a5a7a;
+  border-right: 3px solid #1a5a7a;
+}
+
+/* Controls */
+#jungle-controls {
+  width: 800px; background: #091422;
+  border: 3px solid #1a5a7a; border-top: 1px solid #0f2a3a;
+  padding: 5px 12px; display: flex;
+  justify-content: space-between; align-items: center;
+}
+.ctrl-hint { font-size: 8px; color: #1a4a6a; letter-spacing:1px; }
+.ctrl-hint kbd { color:#2a6a8a; font-family:inherit; }
+.ctrl-hint strong { color:#ffd84a; }
+
+/* Win screen */
+#jungle-win-screen {
+  display:none; position:fixed; inset:0;
+  background: rgba(5,12,22,0.92);
+  z-index:200; align-items:center; justify-content:center;
+  flex-direction:column;
+}
+#jungle-win-screen.show { display:flex; }
+
+#jungle-win-box {
+  background: #080f1c;
+  border: 4px solid #ffd84a;
+  box-shadow: 0 0 0 2px #aa7700, 0 0 80px #ffd84a44, inset 0 0 40px #1a2a0a;
+  padding: 40px 60px; text-align:center;
+  animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn {
+  from { transform:scale(0.3) rotate(-8deg); opacity:0; }
+  to   { transform:scale(1)   rotate(0deg);  opacity:1; }
+}
+
+.win-sparkles {
+  font-size:18px; color:#ffd84a;
+  text-shadow:0 0 16px #ffd84a;
+  margin-bottom:12px;
+  animation:sparkle 0.8s ease-in-out infinite alternate;
+}
+@keyframes sparkle { from{opacity:0.6;transform:scale(0.95)} to{opacity:1;transform:scale(1.05)} }
+
+#jungle-win-box h1 {
+  font-size:22px; letter-spacing:3px; color:#a8ff78;
+  text-shadow:0 0 24px #44ff88, 2px 2px #005500;
+  margin-bottom:6px;
+}
+#jungle-win-box .sub { font-size:9px; color:#2a6a4a; letter-spacing:4px; margin-bottom:24px; }
+
+.score-row { display:flex; gap:32px; justify-content:center; margin-bottom:28px; }
+.s-item { text-align:center; }
+.s-lbl { font-size:8px; color:#1a4a2a; letter-spacing:2px; margin-bottom:4px; }
+.s-val { font-size:18px; color:#ffd84a; text-shadow:0 0 8px #ffd84a; }
+
+#jungle-play-again {
+  background:transparent; color:#a8ff78;
+  border:3px solid #a8ff78; padding:10px 28px;
+  font-family:inherit; font-size:11px; cursor:pointer;
+  letter-spacing:2px; text-shadow:0 0 8px #44ff88;
+  box-shadow:0 0 20px #44ff8844;
+  transition:all 0.15s;
+}
+#jungle-play-again:hover { background:#44ff8822; box-shadow:0 0 40px #44ff8888; transform:scale(1.04); }
+
+/* Confetti */
+#jungle-confetti {
+  position:fixed; inset:0; pointer-events:none; z-index:199;
+  width:100%; height:100%;
+}
+
+/* Touch */
+#jungle-touch-pad {
+  display:none; position:fixed; bottom:16px; left:0; right:0;
+  justify-content:space-between; padding:0 16px; z-index:50;
+}
+.t-btn {
+  width:54px; height:54px; border-radius:50%;
+  background:rgba(68,238,255,0.1); border:2px solid rgba(68,238,255,0.25);
+  display:flex; align-items:center; justify-content:center;
+  font-family:inherit; font-size:16px; color:#44eeff88;
+  -webkit-tap-highlight-color:transparent;
+}
+
+@media(max-width:820px) {
+  #jungle-hud,#jungle-controls,#jungle-canvas { width:100vw; }
+  #jungle-canvas { height:auto; }
+  #jungle-touch-pad { display:flex; }
+}
+    /* Outer wrapper */
+    #jungle-spirit {
+      padding: 8rem 4rem 5rem;
+    }
+    #jungle-game-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 820px;
+      margin: 2rem auto 0;
+    }
+    #jungle-wrapper {
+      position: relative;
+    }
+    #jungle-win-screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      background: rgba(5,12,22,0.92);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    #jungle-win-screen.show { display: flex; }
+    #jungle-confetti {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 199;
+      width: 100%;
+      height: 100%;
+    }
+    #jungle-touch-pad {
+      display: none;
+      position: relative;
+      width: 800px;
+      bottom: 0; left: 0; right: 0;
+      justify-content: space-between;
+      padding: 8px 16px;
+      background: #091422;
+      border: 3px solid #1a5a7a;
+      border-top: none;
+    }
+    @media(max-width:820px) {
+      #jungle-touch-pad { display: flex; width: 100vw; }
+    }
+    </style>
+
+    <div id="jungle-game-wrapper">
+      <div id="jungle-wrapper">
+        <div id="jungle-hud">
+          <div class="hud-block">
+            <div class="hud-label">SPIRIT</div>
+            <div class="hud-val lives" id="jungle-h-lives">♥ ♥ ♥</div>
+          </div>
+          <div class="hud-block hud-center">
+            <div class="game-title">✦ JUNGLE SPIRIT ✦</div>
+          </div>
+          <div class="hud-block">
+            <div class="hud-label">GEMS</div>
+            <div class="hud-val gems" id="jungle-h-coins">◆ 00</div>
+          </div>
+          <div class="hud-block">
+            <div class="hud-label">SCORE</div>
+            <div class="hud-val score" id="jungle-h-score">000000</div>
+          </div>
+          <div class="hud-block">
+            <div class="hud-label">TIME</div>
+            <div class="hud-val time" id="jungle-h-time">300</div>
+          </div>
+        </div>
+        <canvas id="jungle-canvas" width="800" height="420"></canvas>
+        <div id="jungle-controls">
+          <span class="ctrl-hint"><kbd>← →</kbd> Move &nbsp; <kbd>↑ Space</kbd> Jump &nbsp; <kbd>R</kbd> Restart</span>
+          <span class="ctrl-hint">Reach the <strong>PORTAL</strong> to win!</span>
+        </div>
+        <div id="jungle-touch-pad">
+          <div id="jungle-touch-left" class="t-btn">◀</div>
+          <div id="jungle-touch-right" class="t-btn">▶</div>
+          <div id="jungle-touch-jump" class="t-btn">▲</div>
+        </div>
+
+        <canvas id="jungle-confetti"></canvas>
+
+        <div id="jungle-win-screen">
+          <div id="jungle-win-box">
+            <div class="win-sparkles">✦ ✦ ✦ ✦ ✦</div>
+            <h1>FOREST SAVED!</h1>
+            <p class="sub">LEVEL CLEAR</p>
+            <div class="score-row">
+              <div class="s-item"><div class="s-lbl">SCORE</div><div class="s-val" id="jungle-ws-score">0</div></div>
+              <div class="s-item"><div class="s-lbl">GEMS</div><div class="s-val" id="jungle-ws-gems">0</div></div>
+              <div class="s-item"><div class="s-lbl">TIME</div><div class="s-val" id="jungle-ws-time">0</div></div>
+            </div>
+            <button id="jungle-play-again">▶ PLAY AGAIN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    (function() {
+      'use strict';
+// =====================================================================
+// FOREST SPIRIT — game.js
+// Pixel art style matching the reference image exactly:
+//   • Deep teal/blue background with layered atmosphere
+//   • Massive reddish-brown brick tree trunks in center
+//   • Vivid yellow-green-lime canopy with teal highlights
+//   • Beige/cream mossy wood platforms with thick edges
+//   • Purple+blue crystal clusters below platforms
+//   • Purple+yellow hanging lanterns on strings
+//   • Floating red/orange particle orbs
+//   • Teal glowing pipes/pillars
+// =====================================================================
+
+const CV  = document.getElementById('jungle-canvas');
+const ctx = CV.getContext('2d');
+CV.imageSmoothingEnabled = false;
+const W = 800, H = 420;
+
+const CC   = document.getElementById('jungle-confetti');
+const cctx = CC.getContext('2d');
+CC.width  = 800;
+CC.height = 420;
+
+// ── PIXEL PALETTE (extracted from reference image) ──────────────────
+const P = {
+  // Sky / atmosphere — deep blue-teal layers
+  sky0:'#0a1820', sky1:'#0d2235', sky2:'#102a42', sky3:'#144e6a',
+  sky4:'#1a6a82', sky5:'#228899', sky6:'#2aabb0',
+
+  // Canopy — bright lime, yellow-green, teal highlights (top of image)
+  canL1:'#4cc840', canL2:'#7ae830', canL3:'#c8f040',  // lime greens
+  canY1:'#e8e020', canY2:'#f0f040', canY3:'#d8c010',  // yellows
+  canT1:'#40c8b0', canT2:'#20a898', canT3:'#60e8d0',  // teals
+  canDk:'#1a6828', canMd:'#2a8840',                   // dark greens
+
+  // TRUNK — dominant reddish-brown brick (center of image)
+  trkR1:'#c85838', trkR2:'#a04428', trkR3:'#e07848',  // warm reds
+  trkBk:'#b84a30', trkLt:'#d86848', trkDk:'#7a2e18',
+  trkMt:'#8a4828', // mortar lines
+  moss1:'#4a9a30', moss2:'#5ab840', moss3:'#2a7a1a',  // moss on trunk
+
+  // PLATFORM — beige/cream wood planks, very characteristic
+  platTp:'#d8c898', platMd:'#c0a870', platSd:'#a08850',
+  platBt:'#887040', platSh:'#604a20',
+  platEdL:'#e8d8a8', platEdR:'#b09060',
+  // Platform moss top
+  platMs:'#78b840', platMs2:'#60a030', platMs3:'#4a8a20',
+  platMsL:'#9ad040',
+
+  // CRYSTAL / GEM clusters under platforms (purple-blue in reference)
+  crysA:'#8844cc', crysB:'#6622aa', crysC:'#aa66ff',
+  crysD:'#4488ff', crysE:'#66aaff', crysGl:'#ccaaff',
+  crysBase:'#442266',
+
+  // Hanging LANTERNS (purple body + yellow glow, also red variant)
+  lantPurp:'#8833aa', lantPurpLt:'#aa44cc', lantPurpDk:'#551188',
+  lantYell:'#e8a010', lantYellLt:'#ffcc30', lantGlowY:'#fff080',
+  lantRed:'#cc2200',  lantRedLt:'#ee4422',
+  lantStr:'#2a4a2a',  // string color (dark green)
+  lantBox:'#1a2a1a',  // box frame around lantern
+
+  // PIPES / PILLARS — teal glowing vertical tubes
+  pipeA:'#20a898', pipeB:'#10887a', pipeC:'#30c8b0', pipeGl:'#80fff0',
+  pipeDk:'#086858',
+
+  // Floating PARTICLES / ORBS (red, orange, scattered in image)
+  orbR:'#ff3322', orbO:'#ff7722', orbY:'#ffcc22', orbG:'#44ff88',
+  orbB:'#44aaff', orbP:'#cc44ff',
+
+  // VINES (medium green, not too dark)
+  vineG:'#2a7a32', vineL:'#44aa3a', vineL2:'#66cc44',
+
+  // Ground (bottom of image — yellow-green, blue-teal, lush)
+  gndA:'#5ab820', gndB:'#3a9010', gndC:'#78d830',   // bright ground grass
+  gndBl:'#1a8888', gndBl2:'#12a8a0',                // teal ground patches
+  gndDt:'#3a2208', gndRt:'#5a3410',                 // dirt/root
+
+  // Player  
+  plrMain:'#44ddcc', plrDk:'#228888', plrEye:'#ffffff',
+  plrBelly:'#88ffee', plrAcc:'#ffdd44',
+
+  // Enemy A: Yellow cubic creature (reference has yellow box enemies)
+  enmYB:'#e8c830', enmYBDk:'#a08810', enmYBEye:'#442200',
+  enmYBFt:'#cc9920',
+
+  // Enemy B: Darker reddish creature
+  enmRB:'#cc4422', enmRBDk:'#882200', enmRBEye:'#ffaa88',
+
+  white:'#ffffff', black:'#000000',
+};
+
+// ── CONSTANTS ────────────────────────────────────────────────────────
+const TS      = 16;
+const WORLD_W = 3800;
+const GRAV    = 0.44;
+const JUMPF   = -9.0;
+const SPD     = 2.7;
+
+// ── GAME STATE ───────────────────────────────────────────────────────
+let score=0, gems=0, lives=3, gtime=300;
+let dead=false, won=false, goalDone=false;
+let timerID=null, keys={}, cam=0, fc=0;
+
+// ── WORLD LAYOUT ─────────────────────────────────────────────────────
+
+// Platform definitions — beige mossy planks like reference
+// type: 'plank' | 'stone' | 'crystal'
+const PLATS = [
+  // Early
+  {x:150, y:H-32-72,  w:88,  h:16, type:'plank'},
+  {x:300, y:H-32-110, w:104, h:16, type:'plank'},
+  {x:460, y:H-32-65,  w:72,  h:16, type:'stone'},
+  {x:570, y:H-32-130, w:88,  h:16, type:'plank'},
+  // Mid 1
+  {x:720, y:H-32-85,  w:96,  h:16, type:'plank'},
+  {x:880, y:H-32-140, w:80,  h:16, type:'crystal'},
+  {x:1020,y:H-32-80,  w:88,  h:16, type:'plank'},
+  {x:1160,y:H-32-120, w:72,  h:16, type:'plank'},
+  {x:1300,y:H-32-75,  w:96,  h:16, type:'stone'},
+  {x:1450,y:H-32-140, w:80,  h:16, type:'plank'},
+  // Mid 2
+  {x:1620,y:H-32-90,  w:88,  h:16, type:'plank'},
+  {x:1780,y:H-32-150, w:72,  h:16, type:'crystal'},
+  {x:1940,y:H-32-85,  w:96,  h:16, type:'plank'},
+  {x:2100,y:H-32-130, w:80,  h:16, type:'plank'},
+  {x:2260,y:H-32-75,  w:88,  h:16, type:'stone'},
+  {x:2420,y:H-32-120, w:72,  h:16, type:'plank'},
+  {x:2580,y:H-32-90,  w:96,  h:16, type:'plank'},
+  {x:2740,y:H-32-145, w:80,  h:16, type:'crystal'},
+  // Late
+  {x:2900,y:H-32-85,  w:88,  h:16, type:'plank'},
+  {x:3060,y:H-32-125, w:72,  h:16, type:'plank'},
+  {x:3220,y:H-32-80,  w:88,  h:16, type:'stone'},
+  {x:3380,y:H-32-130, w:80,  h:16, type:'plank'},
+  {x:3540,y:H-32-90,  w:96,  h:16, type:'crystal'},
+];
+
+// Teal glowing pipes/pillars (vertical tubes in background)
+const PIPES = [
+  {x:220,  y:H-32-90,  h:90,  w:10},
+  {x:240,  y:H-32-60,  h:60,  w:8},
+  {x:650,  y:H-32-110, h:110, w:10},
+  {x:900,  y:H-32-80,  h:80,  w:10},
+  {x:1200, y:H-32-100, h:100, w:10},
+  {x:1500, y:H-32-85,  h:85,  w:10},
+  {x:1800, y:H-32-110, h:110, w:10},
+  {x:2100, y:H-32-90,  h:90,  w:10},
+  {x:2400, y:H-32-100, h:100, w:10},
+  {x:2700, y:H-32-85,  h:85,  w:10},
+  {x:3000, y:H-32-110, h:110, w:10},
+  {x:3300, y:H-32-90,  h:90,  w:10},
+];
+
+// Large brick tree trunks (the iconic reddish-brown pillars)
+const TRUNKS = [
+  {x:90,   w:40, h:H-32, type:'big'},
+  {x:420,  w:32, h:H-32, type:'mid'},
+  {x:700,  w:44, h:H-32, type:'big'},
+  {x:1000, w:34, h:H-32, type:'mid'},
+  {x:1300, w:42, h:H-32, type:'big'},
+  {x:1600, w:34, h:H-32, type:'mid'},
+  {x:1880, w:46, h:H-32, type:'big'},
+  {x:2180, w:34, h:H-32, type:'mid'},
+  {x:2460, w:42, h:H-32, type:'big'},
+  {x:2760, w:34, h:H-32, type:'mid'},
+  {x:3040, w:44, h:H-32, type:'big'},
+  {x:3320, w:34, h:H-32, type:'mid'},
+  {x:3580, w:40, h:H-32, type:'big'},
+];
+
+// Hanging lanterns at top (purple with yellow glow, and red variant)
+const LANTERNS = [
+  {x:180,  color:'purp', len:35},
+  {x:380,  color:'red',  len:28},
+  {x:560,  color:'purp', len:42},
+  {x:750,  color:'red',  len:30},
+  {x:950,  color:'purp', len:38},
+  {x:1150, color:'red',  len:26},
+  {x:1350, color:'purp', len:40},
+  {x:1550, color:'red',  len:32},
+  {x:1750, color:'purp', len:36},
+  {x:1950, color:'red',  len:28},
+  {x:2150, color:'purp', len:42},
+  {x:2350, color:'red',  len:30},
+  {x:2550, color:'purp', len:38},
+  {x:2750, color:'red',  len:26},
+  {x:2950, color:'purp', len:40},
+  {x:3150, color:'red',  len:32},
+  {x:3350, color:'purp', len:36},
+  {x:3550, color:'red',  len:28},
+];
+
+// Floating orb particles scattered in the image
+const ORBS = [];
+for(let i=0;i<80;i++){
+  ORBS.push({
+    x: Math.random()*WORLD_W,
+    y: 20 + Math.random()*(H-80),
+    oy:0, speed:0.4+Math.random()*0.8,
+    phase:Math.random()*Math.PI*2,
+    col:[P.orbR,P.orbO,P.orbY,P.orbG,P.orbB,P.orbP][Math.floor(Math.random()*6)],
+    sz:2+Math.floor(Math.random()*3),
+  });
+}
+
+// Pits
+const PITS = [[1080,1160],[1960,2040],[2820,2900]];
+function inPit(x){ return PITS.some(([a,b])=>x>=a&&x<b); }
+
+// Gem collectibles
+const GEM_DEFS = [];
+[120,160,200,260,330,410,490,570,660,740,830,920,1010,1090,
+ 1180,1270,1360,1470,1560,1650,1750,1870,1960,2060,2160,2280,
+ 2380,2480,2590,2700,2800,2910,3020,3130,3240,3360,3470,3580].forEach((x,i)=>{
+  GEM_DEFS.push({x,y:H-32-26,col:[P.crysA,P.crysD,P.orbY][i%3],done:false});
+});
+PLATS.forEach(p=>{
+  GEM_DEFS.push({x:p.x+p.w/2-5,y:p.y-18,col:p.type==='crystal'?P.crysC:P.crysA,done:false});
+});
+
+// Enemies — yellow cubic (like reference image cube creatures) + red variant
+function mkEnemies(){
+  const list=[];
+  [220,480,740,1000,1180,1380,1580,1780,1980,2180,2380,2580,2780,2980,3180].forEach((x,i)=>{
+    list.push({x,y:H-32-20,vx:i%2?-1.2:1.2,vy:0,alive:true,type:i%3===2?'red':'yellow',fr:0});
+  });
+  return list;
+}
+
+// Goal portal
+const GOAL_X = WORLD_W-140, GOAL_Y = H-32-90;
+
+// ── BUILD SOLIDS ─────────────────────────────────────────────────────
+function mkSolids(){
+  const s=[];
+  for(let x=0;x<WORLD_W;x+=TS){
+    if(!inPit(x)) s.push({x,y:H-32,w:TS,h:32,type:'ground'});
+  }
+  PLATS.forEach(p=>s.push({...p}));
+  return s;
+}
+
+let solids   = mkSolids();
+let enemies  = mkEnemies();
+let gemItems = JSON.parse(JSON.stringify(GEM_DEFS));
+let popups=[], ptcls=[], gemAnims=[];
+
+// ── PLAYER ───────────────────────────────────────────────────────────
+let pl={};
+function resetPl(){
+  pl={x:60,y:H-32-36,w:16,h:28,vx:0,vy:0,
+    ground:false,dir:1,dying:false,dt:0,
+    inv:0,wf:0,wt:0};
+  cam=0;
+}
+resetPl();
+
+// ── UTILS ─────────────────────────────────────────────────────────────
+function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(~~x,~~y,w,h);}
+function pxa(x,y,w,h,c,a){ctx.globalAlpha=a;ctx.fillStyle=c;ctx.fillRect(~~x,~~y,w,h);ctx.globalAlpha=1;}
+function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+
+// ── PHYSICS ───────────────────────────────────────────────────────────
+function resolve(obj,slds){
+  obj.ground=false;
+  obj.x+=obj.vx; obj.x=Math.max(0,Math.min(obj.x,WORLD_W-obj.w));
+  for(const s of slds){
+    if(hit(obj,s)){obj.vx>0?obj.x=s.x-obj.w:obj.x=s.x+s.w;obj.vx=0;}
+  }
+  obj.y+=obj.vy;
+  for(const s of slds){
+    if(hit(obj,s)){
+      if(obj.vy>0){obj.y=s.y-obj.h;obj.vy=0;obj.ground=true;}
+      else{obj.y=s.y+s.h;obj.vy=0.5;}
+    }
+  }
+  if(obj.y>H+80) obj.fell=true;
+}
+
+// ── UPDATE ────────────────────────────────────────────────────────────
+function updPl(){
+  if(pl.dying){
+    pl.dt++; pl.vy+=0.52; pl.y+=pl.vy;
+    if(pl.dt>90){
+      lives--;
+      if(lives<=0){dead=true;return;}
+      resetPl();
+    }
+    return;
+  }
+  if(pl.inv>0) pl.inv--;
+  const L=keys['ArrowLeft']||keys['KeyA']||keys['left'];
+  const R=keys['ArrowRight']||keys['KeyD']||keys['right'];
+  const J=keys['Space']||keys['ArrowUp']||keys['KeyW']||keys['jump'];
+  if(L){pl.vx=-SPD;pl.dir=-1;} else if(R){pl.vx=SPD;pl.dir=1;} else pl.vx*=0.72;
+  if(J&&pl.ground){pl.vy=JUMPF;pl.ground=false;}
+  pl.vy+=GRAV; if(pl.vy>14)pl.vy=14;
+  if(Math.abs(pl.vx)>0.4&&pl.ground){pl.wt++;if(pl.wt>6){pl.wf=(pl.wf+1)%4;pl.wt=0;}}
+  resolve(pl,solids);
+  if(pl.fell){pl.dying=true;pl.vy=-5;pl.fell=false;}
+  cam=pl.x-W*0.32; if(cam<0)cam=0; if(cam>WORLD_W-W)cam=WORLD_W-W;
+  // gems
+  gemItems.forEach(g=>{
+    if(g.done)return;
+    if(hit(pl,{x:g.x,y:g.y,w:12,h:14})){
+      g.done=true;gems++;score+=120;
+      gemAnims.push({x:g.x,y:g.y,vy:-3.5,life:40,ml:40,col:g.col});
+      spawnPtcl(g.x+6,g.y+7,6,g.col);
+      popups.push({x:g.x,y:g.y-8,t:'+120',life:55});
+    }
+  });
+  // goal
+  if(!goalDone&&hit(pl,{x:GOAL_X-10,y:GOAL_Y-20,w:52,h:90})){
+    goalDone=true;score+=4000;
+    setTimeout(()=>{won=true;trigWin();},800);
+  }
+}
+
+function updEnemies(){
+  enemies.forEach(e=>{
+    if(!e.alive)return;
+    e.x+=e.vx; e.vy=(e.vy||0)+GRAV; if(e.vy>12)e.vy=12; e.y+=e.vy;
+    e.fr=(e.fr+0.07)%4;
+    const ew=18,eh=20;
+    for(const s of solids){
+      const eb={x:e.x,y:e.y,w:ew,h:eh};
+      if(hit(eb,s)){
+        const oy=Math.min(e.y+eh-s.y,s.y+s.h-e.y);
+        const ox=Math.min(e.x+ew-s.x,s.x+s.w-e.x);
+        if(oy<=ox){if(e.y+eh/2<s.y+s.h/2){e.y=s.y-eh;e.vy=0;}}
+        else{e.vx*=-1;}
+      }
+    }
+    if(e.x<4)e.vx=Math.abs(e.vx);
+    if(e.x>WORLD_W-22)e.vx=-Math.abs(e.vx);
+    if(e.y>H+40){e.alive=false;return;}
+    if(!pl.dying&&pl.inv===0){
+      if(hit(pl,{x:e.x,y:e.y,w:ew,h:eh})){
+        if(pl.vy>0&&pl.y+pl.h<e.y+eh*0.55){
+          e.alive=false;score+=e.type==='red'?200:150;
+          popups.push({x:e.x,y:e.y-8,t:e.type==='red'?'+200':'+150',life:60});
+          spawnPtcl(e.x+9,e.y+10,10,e.type==='red'?P.enmRB:P.enmYB);
+          pl.vy=-6;
+        } else {
+          pl.inv=110;pl.dying=true;pl.vy=-5;
+        }
+      }
+    }
+  });
+}
+
+function spawnPtcl(x,y,n,c){
+  for(let i=0;i<n;i++){
+    const a=(Math.PI*2/n)*i+Math.random()*0.5,sp=2+Math.random()*4;
+    ptcls.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,life:20+Math.random()*20,ml:40,c,sz:2+Math.random()*3});
+  }
+}
+function updPtcl(){
+  ptcls.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.24;p.life--;});
+  ptcls=ptcls.filter(p=>p.life>0);
+  gemAnims.forEach(a=>{a.y+=a.vy;a.vy+=0.3;a.life--;});
+  gemAnims=gemAnims.filter(a=>a.life>0);
+  popups.forEach(p=>{p.y-=0.45;p.life--;});
+  popups=popups.filter(p=>p.life>0);
+  // Animate orbs
+  ORBS.forEach(o=>{o.oy=Math.sin(fc*o.speed*0.04+o.phase)*5;});
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// ════════════════ DRAWING ════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════════════════
+
+// ── BACKGROUND (most complex part — matches reference exactly) ────────
+function drawBG(){
+  // 1. Deep sky gradient bands
+  const bands=[P.sky0,P.sky0,P.sky1,P.sky1,P.sky2,P.sky2,P.sky3,P.sky4,P.sky5,P.sky6];
+  const bh=H/bands.length;
+  bands.forEach((c,i)=>px(0,i*bh,W,bh+2,c));
+
+  // 2. Far misty atmosphere — teal-blue glow
+  pxa(0,0,W,H*0.6,'#1a8899',0.08);
+
+  // 3. Distant canopy silhouette (several layers of depth)
+  drawCanopySil(cam*0.04, H-32-180, '#0a3a1a', 0.95);
+  drawCanopySil(cam*0.07+400, H-32-160, '#0c4a22', 0.85);
+  drawCanopySil(cam*0.10+200, H-32-145, '#0e5528', 0.75);
+
+  // 4. Bright canopy blobs — the vivid lime/yellow/teal at top of image
+  drawBrightCanopy(cam*0.18);
+
+  // 5. Teal glowing pipes in background
+  drawBGPipes();
+
+  // 6. Back tree trunks (far, faded)
+  drawBGTrunks(cam*0.25);
+
+  // 7. Mid canopy layer
+  drawMidCanopy(cam*0.35);
+
+  // 8. Front trunks (the iconic thick brick trunks)
+  drawFrontTrunks();
+
+  // 9. Hanging lanterns
+  drawLanterns();
+
+  // 10. Floating orb particles
+  drawOrbs();
+
+  // 11. Foreground vines
+  drawVines(cam*0.75);
+
+  // 12. Light shafts from canopy
+  drawLightShafts();
+
+  // 13. Ground mist
+  for(let i=0;i<8;i++) pxa(0,H-32-28+i*4,W,5,'#1aaa8844',0.05+i*0.008);
+}
+
+function drawCanopySil(scroll,baseY,col,alpha){
+  ctx.globalAlpha=alpha;
+  const pos=[0,80,170,270,370,470,570,650,730,820];
+  pos.forEach(bx=>{
+    const sx=(bx-scroll%900+900)%900;
+    ctx.fillStyle=col;
+    ctx.fillRect(sx,baseY,48,60); ctx.fillRect(sx-6,baseY+16,60,40);
+    ctx.fillRect(sx+10,baseY-18,28,22);
+    ctx.fillRect(sx+4,baseY-8,40,14);
+  });
+  ctx.globalAlpha=1;
+}
+
+function drawBrightCanopy(scroll){
+  // The vivid colorful foliage blobs at top of image
+  const blobs=[
+    {bx:0,  y:0,  w:160,h:60, c:P.canL1, c2:P.canT2},
+    {bx:100,y:-8, w:140,h:55, c:P.canY1, c2:P.canY2},
+    {bx:220,y:2,  w:170,h:65, c:P.canL2, c2:P.canL3},
+    {bx:360,y:-4, w:150,h:58, c:P.canT1, c2:P.canT3},
+    {bx:480,y:0,  w:160,h:62, c:P.canY1, c2:P.canL3},
+    {bx:610,y:-6, w:145,h:56, c:P.canL1, c2:P.canY3},
+    {bx:730,y:2,  w:155,h:60, c:P.canT2, c2:P.canL2},
+    {bx:850,y:-4, w:165,h:64, c:P.canY2, c2:P.canT3},
+    {bx:980,y:0,  w:150,h:60, c:P.canL2, c2:P.canL3},
+  ];
+  blobs.forEach(b=>{
+    const sx=b.bx - scroll%(1100) + 0;
+    if(sx>W+200||sx<-200) return;
+    // Chunky pixel art blobs — matching image style
+    ctx.fillStyle=b.c;
+    ctx.fillRect(sx,b.y,b.w,b.h);
+    ctx.fillRect(sx-10,b.y+12,b.w+20,b.h-20);
+    ctx.fillRect(sx+12,b.y-14,b.w-24,18);
+    // Top highlight color
+    ctx.fillStyle=b.c2;
+    ctx.fillRect(sx+16,b.y-8,b.w-32,14);
+    ctx.fillRect(sx+8,b.y+4,b.w-16,12);
+    // Darker base
+    ctx.fillStyle=P.canDk;
+    ctx.fillRect(sx,b.y+b.h-8,b.w,8);
+    // Pixel edge detail
+    ctx.fillStyle=b.c2;
+    for(let ex=0;ex<b.w;ex+=12){
+      ctx.fillRect(sx+ex,b.y+b.h,4,6+Math.sin(ex)*3);
+    }
+  });
+}
+
+function drawBGPipes(){
+  PIPES.forEach(p=>{
+    const sx=p.x-cam*0.4; if(sx<-16||sx>W+16) return;
+    const sy=p.y;
+    // Main tube
+    px(sx,sy,p.w,p.h,P.pipeB);
+    // Highlight left edge
+    px(sx,sy,2,p.h,P.pipeC);
+    // Glow right
+    px(sx+p.w-2,sy,2,p.h,P.pipeA);
+    // Top cap
+    px(sx-2,sy,p.w+4,4,P.pipeA);
+    // Glow effect
+    pxa(sx-4,sy,p.w+8,p.h,P.pipeGl,0.06+Math.sin(fc*0.05+p.x)*0.03);
+    // Horizontal ring bands
+    for(let ry=sy+16;ry<sy+p.h;ry+=24) px(sx,ry,p.w,3,P.pipeDk);
+  });
+}
+
+function drawBGTrunks(scroll){
+  // Faded far trunks
+  const tpos=[50,200,380,560,740,920,1100];
+  tpos.forEach((bx,i)=>{
+    const sx=bx-scroll%(WORLD_W); if(sx>W+50||sx<-50) return;
+    const tw=16+i%2*6, th=140+i%3*30;
+    ctx.globalAlpha=0.4;
+    px(sx,H-32-th,tw,th,P.trkR2);
+    px(sx,H-32-th,3,th,P.trkDk);
+    // Brick lines
+    for(let by=H-32-th+8;by<H-32;by+=12){
+      ctx.fillStyle=P.trkMt; ctx.fillRect(sx,by,tw,2);
+    }
+    ctx.globalAlpha=1;
+  });
+}
+
+function drawMidCanopy(scroll){
+  // Medium depth foliage — greener, less vibrant than front
+  const blobs=[
+    {bx:30, y:20,w:100,h:50,c:'#188840'},
+    {bx:150,y:12,w:120,h:55,c:'#20aa50'},
+    {bx:290,y:18,w:110,h:48,c:'#28bb44'},
+    {bx:420,y:8, w:130,h:52,c:'#1a9948'},
+    {bx:560,y:16,w:108,h:50,c:'#20aa50'},
+    {bx:690,y:10,w:125,h:54,c:'#28bb44'},
+    {bx:820,y:18,w:112,h:48,c:'#188840'},
+  ];
+  blobs.forEach(b=>{
+    const sx=b.bx-scroll%(WORLD_W+800)+0; if(sx>W+140||sx<-140) return;
+    ctx.fillStyle=b.c; ctx.fillRect(sx,b.y,b.w,b.h);
+    ctx.fillRect(sx-6,b.y+10,b.w+12,b.h-16);
+    ctx.fillRect(sx+10,b.y-12,b.w-20,16);
+    ctx.fillStyle=P.canMd; ctx.fillRect(sx,b.y+b.h-6,b.w,6);
+    ctx.fillStyle='#44dd6a'; ctx.fillRect(sx+14,b.y-6,b.w-28,10);
+  });
+}
+
+function drawFrontTrunks(){
+  // THE ICONIC REDDISH-BROWN BRICK TRUNKS — dominant visual element
+  TRUNKS.forEach(t=>{
+    const sx=t.x-cam; if(sx>W+50||sx<-60) return;
+    const by=H-32, tw=t.w, th=t.h;
+    const ty=by-th;
+
+    // Main trunk body — warm reddish brown
+    px(sx,ty,tw,th,P.trkR1);
+
+    // Left dark edge (shadow)
+    px(sx,ty,Math.max(3,tw*0.15),th,P.trkDk);
+    // Right highlight
+    px(sx+tw-Math.max(3,tw*0.18),ty,Math.max(3,tw*0.18),th,P.trkLt);
+
+    // BRICK PATTERN — horizontal mortar lines (key detail from image)
+    for(let ry=ty+8;ry<by;ry+=10){
+      px(sx,ry,tw,2,P.trkMt);
+    }
+    // BRICK PATTERN — vertical offsets alternating
+    for(let ry=ty;ry<by;ry+=10){
+      const offset=(Math.floor((ry-ty)/10)%2===0)?tw*0.45:0;
+      if(offset>0) px(sx+offset,ry,2,10,P.trkMt);
+      else px(sx+tw*0.5,ry,2,10,P.trkMt);
+    }
+
+    // Moss patches on trunk
+    if(t.type==='big'){
+      px(sx+2,ty+20,tw-4,5,P.moss1);
+      px(sx+2,ty+50,tw-4,4,P.moss2);
+      px(sx+2,ty+85,tw-4,4,P.moss1);
+      // Moss highlight
+      px(sx+3,ty+20,tw-6,2,P.moss3);
+    }
+
+    // Root flares at base
+    px(sx-6,by-20,8,20,P.trkR2);
+    px(sx+tw-2,by-20,8,20,P.trkR2);
+    px(sx-8,by-8,10,8,P.trkDk);
+    px(sx+tw-2,by-8,10,8,P.trkDk);
+
+    // Top fringe — leaves growing from trunk top
+    ctx.fillStyle=P.moss1;
+    for(let lx=sx+2;lx<sx+tw-2;lx+=6){
+      ctx.fillRect(lx,ty-4+Math.sin(lx)*3,4,6);
+    }
+  });
+}
+
+function drawLanterns(){
+  LANTERNS.forEach((l,i)=>{
+    const sx=l.x-cam; if(sx<-24||sx>W+24) return;
+    const sway=Math.sin(fc*0.035+i)*4;
+    const strLen=l.len;
+
+    // Attachment point (small wood bar)
+    px(sx-4,0,18,3,P.lantStr);
+
+    // String (dark green thin line)
+    for(let sy=3;sy<strLen;sy+=2){
+      px(sx+5+sway*(sy/strLen),sy,1,2,P.lantStr);
+    }
+
+    const lx=sx+sway, ly=strLen;
+    const isPurp=l.color==='purp';
+
+    // Lantern outer box (dark frame like reference)
+    px(lx-1,ly-1,14,20,isPurp?P.lantPurpDk:P.enmRBDk);
+
+    // Lantern body
+    px(lx, ly,  12,18, isPurp?P.lantPurp:P.lantRed);
+    // Lighter top section
+    px(lx+1,ly+1,10,7, isPurp?P.lantPurpLt:P.lantRedLt);
+    // Bottom section
+    px(lx+1,ly+10,10,6,isPurp?P.lantPurpDk:P.enmRBDk);
+
+    // Top cap
+    px(lx+2,ly-4,8,4, isPurp?P.lantPurp:P.lantRed);
+    px(lx+3,ly-6,6,3, P.lantStr);
+
+    // Bottom point
+    px(lx+4,ly+18,4,5,isPurp?P.lantPurp:P.lantRed);
+    px(lx+5,ly+23,2,3,isPurp?P.lantPurpDk:P.enmRBDk);
+
+    // Inner glow (yellow for purple, orange for red)
+    const glowC=isPurp?P.lantGlowY:P.lantYellLt;
+    pxa(lx+2,ly+3,8,10,glowC,0.5+Math.sin(fc*0.08+i)*0.2);
+
+    // Yellow glow halo around lantern
+    pxa(lx-6,ly-4,24,28,isPurp?P.lantYell:P.lantYellLt,0.1+Math.sin(fc*0.07+i)*0.06);
+  });
+}
+
+function drawOrbs(){
+  ORBS.forEach(o=>{
+    const sx=o.x-cam; if(sx<-8||sx>W+8) return;
+    const sy=o.y+o.oy;
+    const a=0.55+Math.sin(fc*0.05+o.phase)*0.35;
+    pxa(sx,sy,o.sz,o.sz,o.col,a);
+    // Tiny glow
+    pxa(sx-1,sy-1,o.sz+2,o.sz+2,o.col,a*0.25);
+  });
+}
+
+function drawVines(scroll){
+  const vpos=[100,280,460,640,820,1000,1180,1360,1540,1720,1900,2080,2260,2440,2620,2800,2980,3160];
+  vpos.forEach(bx=>{
+    const sx=bx-scroll; if(sx<-20||sx>W+20) return;
+    const vlen=55+Math.sin(bx*0.3)*15;
+    // Vine stem
+    ctx.fillStyle=P.vineG;
+    for(let y=0;y<vlen;y+=4){
+      const wx=sx+Math.sin(y*0.2+fc*0.015)*2.5;
+      ctx.fillRect(wx,y+6,2,3);
+    }
+    // Leaves
+    for(let y=4;y<vlen-8;y+=10){
+      const lx=sx+Math.sin(y*0.2+fc*0.015)*2.5;
+      ctx.fillStyle=y%20<10?P.vineL:P.vineL2;
+      ctx.fillRect(lx-5,y+8,7,4);
+      ctx.fillRect(lx+3,y+12,6,3);
+    }
+  });
+}
+
+function drawLightShafts(){
+  const shafts=[{sx:110,w:18},{sx:340,w:12},{sx:560,w:16},{sx:790,w:10}];
+  shafts.forEach(s=>{
+    const x=s.sx-cam*0.25; if(x<-30||x>W+30) return;
+    ctx.globalAlpha=0.03+Math.sin(fc*0.018+s.sx)*0.015;
+    ctx.fillStyle='#a8ffcc';
+    for(let y=0;y<H-40;y+=2) ctx.fillRect(x+y*0.08,y,s.w,2);
+    ctx.globalAlpha=1;
+  });
+}
+
+// ── DRAW GROUND ───────────────────────────────────────────────────────
+function drawGround(){
+  for(let gx=0;gx<WORLD_W;gx+=TS){
+    if(inPit(gx)) continue;
+    const sx=gx-cam; if(sx<-TS||sx>W+TS) continue;
+    // Bright grass top — matching image bottom (vivid yellow-green + teal)
+    const isT=gx%48<16;
+    px(sx,H-32, TS,4, isT?P.gndBl:P.gndA);    // top grass / teal patches
+    // Grass blades
+    if(gx%16===0){
+      px(sx+1, H-32-5,2,5,P.gndC);
+      px(sx+5, H-32-7,2,7,P.canL2);
+      px(sx+10,H-32-4,2,4,P.gndA);
+      px(sx+13,H-32-6,2,6,P.gndC);
+    }
+    // Teal patch marker
+    if(gx%48===0) px(sx,H-32,TS,3,P.gndBl2);
+    // Dirt layers
+    px(sx,H-32+4,  TS,5, P.gndDt);
+    px(sx,H-32+9,  TS,8, P.gndRt);
+    px(sx,H-32+17, TS,15,'#2a1806');
+    // Root veins
+    if(gx%32===0) px(sx+7,H-32+6,2,10,'#4a2a08');
+    if(gx%48===16) px(sx+3,H-32+8,2,8,'#3a1e06');
+  }
+}
+
+// ── DRAW PLATFORMS ────────────────────────────────────────────────────
+function drawPlat(p){
+  const sx=p.x-cam; if(sx>W+p.w||sx+p.w<0) return;
+  const sy=p.y;
+
+  if(p.type==='crystal'){
+    // Crystal platform — purple-blue blocks like reference image
+    // (the boxy crystal formations seen in the image)
+    // Base platform body
+    px(sx,sy,p.w,p.h,P.crysBase);
+    px(sx,sy,p.w,3,P.crysA);
+    px(sx,sy+p.h-4,p.w,4,P.crysB);
+    // Crystal spikes on top
+    const nc=Math.floor(p.w/14);
+    for(let i=0;i<nc;i++){
+      const cx=sx+i*14+5;
+      const ch=8+Math.sin(fc*0.06+i)*2;
+      // Crystal spike
+      px(cx,   sy-ch,  5,ch, P.crysA);
+      px(cx+1, sy-ch-3,3,4,  P.crysC);
+      px(cx+2, sy-ch-5,1,3,  P.crysGl);
+      // Side facet
+      px(cx,   sy-ch, 2,ch,  P.crysB);
+      // Purple tint alternate
+      if(i%2===0){
+        pxa(cx-1,sy-ch-1,7,ch+1,P.crysD,0.4);
+      }
+    }
+    // Shimmer
+    [0.3,0.6,0.9].forEach((f,i)=>{
+      const shimX=sx+p.w*f;
+      pxa(shimX,sy+4,3,3,P.crysGl,0.4+Math.sin(fc*0.12+i)*0.35);
+    });
+    // Side glow
+    pxa(sx-2,sy,4,p.h,P.crysD,0.3);
+    pxa(sx+p.w-2,sy,4,p.h,P.crysC,0.3);
+
+  } else if(p.type==='stone'){
+    // Stone gray variant
+    px(sx,sy,p.w,p.h,'#8a8870');
+    px(sx,sy,p.w,3,'#aaaa90');
+    px(sx,sy+p.h-3,p.w,3,'#5a5840');
+    // Stone cracks
+    px(sx+p.w/4,sy+4,2,p.h-6,'#6a6858');
+    px(sx+p.w*0.65,sy+3,2,p.h-5,'#6a6858');
+    // Moss top
+    for(let mx=2;mx<p.w-2;mx+=10){
+      px(sx+mx,sy-3,7,4,P.platMs);
+      px(sx+mx+2,sy-5,3,3,P.platMs3);
+    }
+  } else {
+    // PLANK platform — the iconic beige/cream mossy wood (main type)
+    // Matches reference exactly: warm sandy top, brown sides, green moss
+
+    // TOP surface — sandy beige
+    px(sx,sy,p.w,p.h,P.platMd);
+    // Lighter top row
+    px(sx,sy,p.w,4,P.platTp);
+    // Left/right edge bevels
+    px(sx,sy+2,4,p.h-4,P.platEdL);
+    px(sx+p.w-4,sy+2,4,p.h-4,P.platEdR);
+    // Bottom shadow edge
+    px(sx,sy+p.h-4,p.w,4,P.platBt);
+    px(sx,sy+p.h-2,p.w,2,P.platSh);
+    // Wood grain lines (horizontal)
+    for(let gx=8;gx<p.w-6;gx+=14){
+      ctx.fillStyle=P.platSd; ctx.fillRect(sx+gx,sy+2,1,p.h-4);
+    }
+
+    // MOSS on top (the green carpet) — key visual element
+    const mCount=Math.floor(p.w/12);
+    for(let m=0;m<mCount;m++){
+      const mx=sx+m*12+3;
+      // Base moss
+      px(mx,   sy-4, 10,4, P.platMs);
+      // Taller grass blades
+      px(mx+1, sy-7, 3,4,  P.platMs2);
+      px(mx+5, sy-9, 2,6,  P.platMsL);
+      px(mx+8, sy-6, 3,3,  P.platMs3);
+      // Tiny flowers / highlights
+      if(m%3===0) px(mx+3,sy-10,2,2,P.orbY);
+    }
+
+    // Hanging roots below (visual detail from reference)
+    ctx.fillStyle=P.gndRt;
+    for(let r=6;r<p.w-4;r+=14){
+      const rh=4+Math.sin(r)*3;
+      ctx.fillRect(sx+r,sy+p.h,2,~~rh);
+      // Root drip tip
+      ctx.fillStyle='#7a4820';
+      ctx.fillRect(sx+r,sy+p.h+~~rh-2,2,2);
+      ctx.fillStyle=P.gndRt;
+    }
+
+    // CRYSTAL CLUSTER below platform (visible in reference image)
+    // Purple/blue gem formations hanging under each plank
+    const clCount=Math.floor(p.w/20);
+    for(let ci=0;ci<clCount;ci++){
+      const clx=sx+ci*20+8;
+      const cly=sy+p.h+6;
+      // Crystal cluster
+      px(clx,   cly,   5,10, P.crysB);
+      px(clx+3, cly+2, 4,8,  P.crysA);
+      px(clx+6, cly,   4,12, P.crysB);
+      px(clx+1, cly,   2,4,  P.crysGl);
+      px(clx+7, cly+1, 2,3,  P.crysC);
+      pxa(clx-1,cly-1,12,14,P.crysD,0.2+Math.sin(fc*0.08+ci)*0.12);
+    }
+  }
+}
+
+// ── PLAYER (Forest Spirit) ────────────────────────────────────────────
+function drawPlayer(){
+  if(pl.inv>0&&Math.floor(pl.inv/4)%2===0) return;
+  const sx=pl.x-cam, sy=pl.y;
+  ctx.save();
+  if(pl.dir===-1){ctx.translate(sx+pl.w/2,0);ctx.scale(-1,1);ctx.translate(-pl.w/2,0);}
+  else ctx.translate(sx,0);
+  if(pl.dying){
+    ctx.save();
+    ctx.translate(pl.w/2,sy+pl.h/2);
+    ctx.rotate(pl.dt*0.16);
+    ctx.translate(-pl.w/2,-pl.h/2);
+    drawSprite(0,0,0);
+    ctx.restore();
+  } else {
+    const wf=(pl.ground&&Math.abs(pl.vx)>0.4)?pl.wf:(pl.ground?0:3);
+    drawSprite(0,sy,wf);
+  }
+  ctx.restore();
+}
+
+function drawSprite(ox,oy,frame){
+  // Forest Spirit — teal rounded creature with leaf ears
+  // Leaf ears
+  px(ox+1, oy,    5,10,P.canMd);   px(ox+10,oy,   5,10,P.canMd);
+  px(ox+2, oy+1,  3,7, P.canL2);   px(ox+11,oy+1, 3,7, P.canL2);
+  px(ox+2, oy,    2,3, P.canY1);   px(ox+12,oy,   2,3, P.canY1);
+
+  // Head
+  px(ox+2, oy+8,  12,10,P.plrMain);
+  px(ox+0, oy+10, 16,6, P.plrMain);
+
+  // Eyes
+  px(ox+3, oy+10, 4,4,  P.plrEye); px(ox+9,oy+10, 4,4, P.plrEye);
+  px(ox+4, oy+11, 2,2,  P.canT2);  px(ox+10,oy+11,2,2, P.canT2);
+  px(ox+3, oy+10, 1,1,  P.white);  px(ox+9, oy+10,1,1, P.white);
+
+  // Nose/mouth
+  px(ox+7, oy+14, 2,2,  P.plrDk);
+
+  // Body
+  px(ox+1, oy+18, 14,9, P.plrMain);
+  px(ox+3, oy+19, 10,7, P.plrBelly);
+  // Body stripe
+  px(ox+2, oy+19, 2,7,  P.plrDk);  px(ox+12,oy+19,2,7, P.plrDk);
+
+  // Tail
+  px(ox+13,oy+20, 4,4,  P.plrAcc);
+  px(ox+14,oy+24, 3,3,  P.plrAcc);
+  px(ox+12,oy+25, 3,2,  '#cc9900');
+
+  // Arms
+  px(ox-3, oy+18, 3,7,  P.plrMain); px(ox+16,oy+18,3,7,P.plrMain);
+  // Glowing hands
+  pxa(ox-4,oy+23,5,5,P.canT3,0.6+Math.sin(fc*0.1)*0.3);
+  pxa(ox+15,oy+23,5,5,P.canT3,0.6+Math.sin(fc*0.1+1.5)*0.3);
+
+  // Legs/feet by frame
+  if(frame===0){
+    px(ox+2, oy+27,5,5,P.orbO); px(ox+9,oy+27,5,5,P.orbO);
+  } else if(frame===1){
+    px(ox+1, oy+26,5,6,P.orbO); px(ox+10,oy+28,5,4,P.orbO);
+  } else if(frame===2){
+    px(ox+3, oy+28,5,4,P.orbO); px(ox+8, oy+26,5,6,P.orbO);
+  } else {
+    px(ox+2, oy+24,5,4,P.orbO); px(ox+9,oy+24,5,4,P.orbO);
+  }
+}
+
+// ── ENEMIES ───────────────────────────────────────────────────────────
+function drawEnemy(e){
+  if(!e.alive) return;
+  const sx=e.x-cam; if(sx<-24||sx>W+24) return;
+  const wf=Math.floor(e.fr)%2;
+  if(e.type==='yellow'){
+    // Yellow cubic creature (like the yellow square creatures in reference)
+    px(sx,   e.y,    18,16,P.enmYB);
+    px(sx,   e.y,    18,3, P.enmYBFt);    // top highlight
+    px(sx,   e.y+13, 18,3, P.enmYBDk);   // bottom shadow
+    px(sx,   e.y,    3,16, P.enmYBDk);   // left shadow
+    px(sx+15,e.y,    3,16, P.enmYBFt);   // right highlight
+    // Eyes (dark)
+    px(sx+3, e.y+4,  4,5,  P.enmYBEye);
+    px(sx+11,e.y+4,  4,5,  P.enmYBEye);
+    px(sx+4, e.y+5,  2,3,  P.orbR);      // red pupils
+    px(sx+12,e.y+5,  2,3,  P.orbR);
+    // Angry brows
+    px(sx+2, e.y+3,  5,2,  P.enmYBDk);
+    px(sx+10,e.y+3,  5,2,  P.enmYBDk);
+    // Walk feet
+    if(wf===0){px(sx+2,e.y+16,6,4,P.enmYBDk);px(sx+10,e.y+16,6,4,P.enmYBDk);}
+    else{px(sx+1,e.y+16,6,4,P.enmYBDk);px(sx+11,e.y+16,6,4,P.enmYBDk);}
+  } else {
+    // Red enemy variant
+    px(sx,   e.y,    18,18,P.enmRB);
+    px(sx,   e.y,    18,3, P.enmRBDk);
+    px(sx,   e.y+15, 18,3, P.enmRBDk);
+    px(sx,   e.y,    3,18, P.enmRBDk);
+    // Eyes
+    px(sx+3, e.y+5,  4,4,  P.enmRBEye);
+    px(sx+11,e.y+5,  4,4,  P.enmRBEye);
+    px(sx+4, e.y+6,  2,2,  P.black);
+    px(sx+12,e.y+6,  2,2,  P.black);
+    if(wf===0){px(sx+2,e.y+18,6,4,P.enmRBDk);px(sx+10,e.y+18,6,4,P.enmRBDk);}
+    else{px(sx+1,e.y+18,6,4,P.enmRBDk);px(sx+11,e.y+18,6,4,P.enmRBDk);}
+  }
+}
+
+// ── GEMS ──────────────────────────────────────────────────────────────
+function drawGems(){
+  const t=fc*0.13;
+  gemItems.forEach(g=>{
+    if(g.done) return;
+    const sx=g.x-cam; if(sx<-16||sx>W+16) return;
+    const bob=Math.sin(t+g.x*0.012)*3, sy=g.y+bob;
+    // Diamond gem shape
+    px(sx+4, sy,    4,2,  P.white);
+    px(sx+2, sy+2,  8,3,  g.col);
+    px(sx,   sy+5,  12,4, g.col);
+    px(sx+2, sy+9,  8,3,  g.col);
+    px(sx+4, sy+12, 4,2,  g.col);
+    px(sx,   sy+5,  4,4,  P.crysB);   // left darker facet
+    pxa(sx+2,sy+2,  3,3,  P.white, 0.6+Math.sin(t+g.x)*0.35);
+    // Glow
+    pxa(sx-1,sy-1,  14,16,g.col, 0.08+Math.sin(t*0.7+g.x)*0.05);
+  });
+  // Gem pop animations
+  gemAnims.forEach(a=>{
+    const sx=a.x-cam, al=a.life/a.ml;
+    pxa(sx+2,a.y,  8,3, a.col, al);
+    pxa(sx,  a.y+3,12,4,a.col, al*0.7);
+    pxa(sx+2,a.y+7,8,3, a.col, al*0.4);
+  });
+}
+
+// ── GOAL PORTAL ───────────────────────────────────────────────────────
+function drawGoal(){
+  const sx=GOAL_X-cam; if(sx<-64||sx>W+64) return;
+  const t=fc*0.07;
+  // Base stone pedestal
+  px(sx-4,GOAL_Y+58,40,8,'#445566');
+  px(sx-2,GOAL_Y+54,36,6,P.crysBase);
+
+  // Outer ring
+  for(let r=3;r>=0;r--){
+    const sz=(18-r*3)*2, off=18-r*3;
+    pxa(sx+16-off,GOAL_Y+20-off,sz,sz,[P.crysA,P.crysD,P.crysC,P.crysA][r],0.2+r*0.12);
+  }
+  // Spinning arms
+  [0,1,2].forEach(i=>{
+    const ang=t+i*(Math.PI*2/3);
+    const rx=sx+16+Math.cos(ang)*12, ry=GOAL_Y+28+Math.sin(ang)*12;
+    pxa(rx,ry,7,7,[P.crysA,P.crysD,P.orbP][i],0.75);
+    pxa(rx-2,ry-2,11,11,[P.crysA,P.crysD,P.orbP][i],0.15);
+  });
+  // Core
+  pxa(sx+11,GOAL_Y+22,10,13,P.white,0.55+Math.sin(t*2)*0.3);
+  pxa(sx+9, GOAL_Y+20,14,17,P.crysC,0.2);
+  // Crown spikes
+  for(let i=0;i<5;i++){
+    const sx2=sx+4+i*7, sy2=GOAL_Y-6+Math.sin(t+i)*5;
+    pxa(sx2,sy2,5,6,P.crysA,0.6+Math.sin(t+i)*0.35);
+  }
+  // Label
+  ctx.globalAlpha=0.7+Math.sin(t)*0.25;
+  ctx.fillStyle=P.canY2;
+  ctx.font='bold 8px "Press Start 2P", Courier New';
+  ctx.fillText('PORTAL',sx-4,GOAL_Y-12);
+  ctx.globalAlpha=1;
+
+  if(fc%10===0) spawnPtcl(sx+16,GOAL_Y+28,3,[P.crysA,P.crysD,P.orbP][fc%3]);
+}
+
+// ── PARTICLES & POPUPS ────────────────────────────────────────────────
+function drawPtcl(){
+  ptcls.forEach(p=>{
+    const al=p.life/p.ml;
+    ctx.globalAlpha=al; ctx.fillStyle=p.c;
+    ctx.fillRect(p.x-cam-p.sz/2,p.y-p.sz/2,p.sz,p.sz);
+  });
+  ctx.globalAlpha=1;
+  popups.forEach(p=>{
+    const al=Math.min(1,p.life/40);
+    ctx.globalAlpha=al;
+    ctx.fillStyle=p.t.startsWith('+')?P.canY2:P.crysC;
+    ctx.font='bold 9px "Press Start 2P", Courier New';
+    ctx.fillText(p.t,p.x-cam,p.y);
+  });
+  ctx.globalAlpha=1;
+}
+
+function drawGameOver(){
+  pxa(0,0,W,H,'#050a14',0.78);
+  ctx.fillStyle='#ff4466';
+  ctx.font='bold 22px "Press Start 2P", Courier New';
+  ctx.fillText('GAME OVER',W/2-110,H/2-10);
+  ctx.fillStyle='#2a6a8a';
+  ctx.font='bold 9px "Press Start 2P", Courier New';
+  ctx.fillText('Press R to Restart',W/2-100,H/2+24);
+}
+
+// ── MAIN DRAW ─────────────────────────────────────────────────────────
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  drawBG();
+  drawGround();
+  PLATS.forEach(p=>drawPlat(p));
+  drawGoal();
+  drawGems();
+  enemies.forEach(e=>drawEnemy(e));
+  drawPlayer();
+  drawPtcl();
+
+  // Pit void
+  PITS.forEach(([p1,p2])=>{
+    const sx=p1-cam, ex=p2-cam; if(ex<0||sx>W) return;
+    const g=ctx.createLinearGradient(0,H-70,0,H);
+    g.addColorStop(0,'rgba(0,5,20,0)'); g.addColorStop(1,'rgba(0,0,30,0.8)');
+    ctx.fillStyle=g;
+    ctx.fillRect(Math.max(0,sx),H-70,Math.min(ex,W)-Math.max(0,sx),70);
+    pxa(Math.max(0,sx),H-40,Math.min(ex,W)-Math.max(0,sx),8,'#4400ff',0.15);
+  });
+
+  if(dead&&!won) drawGameOver();
+}
+
+// ── HUD ───────────────────────────────────────────────────────────────
+function updHUD(){
+  document.getElementById('jungle-h-score').textContent=String(score).padStart(6,'0');
+  document.getElementById('jungle-h-coins').textContent='◆ '+String(gems).padStart(2,'0');
+  document.getElementById('jungle-h-lives').textContent=('♥ '.repeat(Math.max(0,lives))).trim()||'✕';
+  document.getElementById('jungle-h-time').textContent=Math.max(0,gtime);
+}
+
+// ── CONFETTI ──────────────────────────────────────────────────────────
+let cp=[],con=false,craf;
+function startConf(){
+  con=true;
+  const cols=[P.crysA,P.crysC,P.orbY,P.canL2,P.canY1,P.crysD,P.orbP,P.canT3,P.white];
+  for(let i=0;i<350;i++) cp.push({
+    x:Math.random()*CC.width,y:-30-Math.random()*200,
+    vx:(Math.random()-0.5)*6,vy:2+Math.random()*5,
+    col:cols[~~(Math.random()*cols.length)],
+    w:5+Math.random()*10,h:3+Math.random()*8,
+    rot:Math.random()*360,rv:(Math.random()-0.5)*12,
+    sh:Math.random()>0.45?'rect':'diamond'
+  });
+  animConf();
+}
+function animConf(){
+  cctx.clearRect(0,0,CC.width,CC.height);
+  cp.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.rot+=p.rv;
+    cctx.save();cctx.translate(p.x,p.y);cctx.rotate(p.rot*Math.PI/180);
+    cctx.fillStyle=p.col;
+    if(p.sh==='diamond'){
+      cctx.beginPath();cctx.moveTo(0,-p.h);cctx.lineTo(p.w/2,0);
+      cctx.lineTo(0,p.h);cctx.lineTo(-p.w/2,0);cctx.closePath();cctx.fill();
+    } else cctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    cctx.restore();
+  });
+  cp=cp.filter(p=>p.y<CC.height+30);
+  if(cp.length<60&&con){
+    const cols=[P.crysA,P.canY1,P.orbY,P.canL2,P.crysC,P.white];
+    for(let i=0;i<60;i++) cp.push({
+      x:Math.random()*CC.width,y:-20,vx:(Math.random()-0.5)*5,vy:2+Math.random()*4,
+      col:cols[~~(Math.random()*cols.length)],w:4+Math.random()*10,h:3+Math.random()*7,
+      rot:Math.random()*360,rv:(Math.random()-0.5)*12,sh:Math.random()>0.45?'rect':'diamond'
+    });
+  }
+  if(con) craf=requestAnimationFrame(animConf);
+}
+function stopConf(){con=false;cancelAnimationFrame(craf);cctx.clearRect(0,0,CC.width,CC.height);cp=[];}
+
+function trigWin(){
+  clearInterval(timerID);
+  document.getElementById('jungle-ws-score').textContent=String(score).padStart(6,'0');
+  document.getElementById('jungle-ws-gems').textContent=gems;
+  document.getElementById('jungle-ws-time').textContent=Math.max(0,gtime);
+  document.getElementById('jungle-win-screen').classList.add('show');
+  startConf();
+}
+
+// ── RESET ─────────────────────────────────────────────────────────────
+function resetGame(){
+  score=0;gems=0;lives=3;gtime=300;
+  dead=false;won=false;goalDone=false;
+  solids=mkSolids();enemies=mkEnemies();
+  gemItems=JSON.parse(JSON.stringify(GEM_DEFS));
+  popups=[];ptcls=[];gemAnims=[];
+  resetPl();
+  document.getElementById('jungle-win-screen').classList.remove('show');
+  stopConf();clearInterval(timerID);startTimer();
+}
+function startTimer(){
+  timerID=setInterval(()=>{
+    if(!dead&&!won){gtime=Math.max(0,gtime-1);if(gtime===0){pl.dying=true;pl.vy=-5;}}
+  },1000);
+}
+
+// ── INPUT ─────────────────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  keys[e.code]=true;
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+  if(e.code==='KeyR')resetGame();
+});
+document.addEventListener('keyup',e=>{keys[e.code]=false;});
+
+['jungle-touch-left','jungle-touch-right','jungle-touch-jump'].forEach((id,i)=>{
+  const el=document.getElementById(id);
+  const k=['left','right','jump'][i];
+  el.addEventListener('touchstart',e=>{keys[k]=true;e.preventDefault();},{passive:false});
+  el.addEventListener('touchend',  e=>{keys[k]=false;e.preventDefault();},{passive:false});
+});
+document.getElementById('jungle-play-again').onclick=resetGame;
+
+// ── GAME LOOP ─────────────────────────────────────────────────────────
+function loop(){
+  fc++;
+  if(!won&&!dead){updPl();updEnemies();updPtcl();updHUD();}
+  draw();
+  requestAnimationFrame(loop);
+}
+startTimer();
+loop();
+    })();
+    </script>
+  </section>
+
+  <!-- ═══════ PRACTICE MODE ═══════ -->
+  <section id="practice">
+    <h2 class="s-title">Practice <em>Mode</em></h2>
+    <p class="s-sub">Latih suara, hafal lirik, dan rekam penampilanmu — semua tanpa meninggalkan halaman.</p>
+
+    <!-- TABS -->
+    <div class="practice-tabs">
+      <button class="practice-tab active" onclick="switchPracticeTab('mic', this)">🎙 Mic Visualizer</button>
+      <button class="practice-tab" onclick="switchPracticeTab('lyric', this)">Lirik</button>
+      <button class="practice-tab" onclick="switchPracticeTab('recorder', this)">Record & Listen</button>
+    </div>
+
+    <!-- ── PANEL 1: MIC VISUALIZER ── -->
+    <div id="mic-panel" class="practice-panel active">
+      <div id="mic-viz-wrap">
+        <canvas id="mic-canvas"></canvas>
+        <div id="mic-idle-msg">
+          <span class="mic-icon">🎙</span>
+          <span class="mic-label">Tekan tombol untuk aktifkan mikrofon</span>
+        </div>
+      </div>
+
+      <div id="mic-db-bar">
+        <span id="mic-db-label">Level</span>
+        <div id="mic-db-track"><div id="mic-db-fill"></div></div>
+        <span id="mic-db-val">— dB</span>
+      </div>
+
+      <div class="mic-controls">
+        <button id="mic-toggle-btn" onclick="toggleMic()">
+          <span class="btn-dot"></span>
+          <span id="mic-btn-text">Aktifkan Mikrofon</span>
+        </button>
+        <span id="mic-status">Mikrofon tidak aktif</span>
+      </div>
+    </div>
+
+    <!-- ── PANEL 2: LYRIC DISPLAY ── -->
+    <div id="lyric-panel" class="practice-panel">
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:1rem; letter-spacing:0.06em;">Pilih lagu dari Mini Game untuk tampilkan lirik contoh:</p>
+      <div id="lyric-song-selector"></div>
+
+      <div id="lyric-player-row">
+        <button id="lyric-play-btn" onclick="toggleLyricPlay()">▶</button>
+        <div>
+          <div id="lyric-song-name">—</div>
+          <div id="lyric-song-artist-name">Pilih lagu terlebih dahulu</div>
+          <div id="lyric-progress-bar"><div id="lyric-progress-fill"></div></div>
+        </div>
+      </div>
+
+      <div id="lyric-display-box">
+        <div id="lyric-time-hint">00:00</div>
+        <div id="lyric-current" style="display:none;"></div>
+        <div id="lyric-next" style="display:none;"></div>
+        <div id="lyric-placeholder">← Pilih lagu dan tekan play</div>
+      </div>
+    </div>
+
+    <!-- ── PANEL 3: RECORDER ── -->
+    <div id="recorder-panel" class="practice-panel">
+      <div id="rec-viz-wrap">
+        <canvas id="rec-canvas"></canvas>
+      </div>
+
+      <div id="rec-controls">
+        <button id="rec-btn" onclick="toggleRecording()">
+          <span class="rec-dot"></span>
+          <span id="rec-btn-text">Mulai Rekam</span>
+        </button>
+        <span id="rec-timer">0:00 / 0:30</span>
+        <span id="rec-status">Siap merekam — maks. 30 detik</span>
+      </div>
+
+      <div id="recordings-list">
+        <div id="recordings-empty">Belum ada rekaman.<br>Tekan "Mulai Rekam" untuk mencatat suaramu.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ═══════ SOUL JOURNAL ═══════ -->
+  <section id="journal">
+    <h2 class="s-title">Soul <em>Journal</em></h2>
+    <p class="s-sub">Tuangkan perasaanmu — tersimpan aman, hanya milikmu.</p>
+
+    <!-- Locked State (belum login) -->
+    <div id="journal-locked">
+      <div id="journal-lock-icon">♩</div>
+      <p id="journal-lock-title">Jurnalmu menunggumu</p>
+      <p id="journal-lock-sub">Login atau buat akun untuk mulai menulis diary musikmu.</p>
+      <button id="journal-login-btn" onclick="openAuthModal()">Masuk / Daftar</button>
+    </div>
+
+    <!-- Unlocked State (sudah login) -->
+    <div id="journal-unlocked" style="display:none;">
+
+      <!-- Header user -->
+      <div id="journal-user-bar">
+        <div id="journal-user-info">
+          <span id="journal-avatar">♪</span>
+          <div>
+            <div id="journal-username-display">—</div>
+            <div id="journal-user-sub">Soul Journal aktif</div>
+          </div>
+        </div>
+        <button id="journal-logout-btn" onclick="handleLogout()">Keluar</button>
+      </div>
+
+      <!-- Composer -->
+      <div id="journal-composer">
+        <div id="journal-composer-header">
+          <span id="journal-date-display"></span>
+          <div id="journal-mood-chips">
+            <span class="mood-chip" data-mood="happy"   onclick="selectJournalMood(this)">😊 Senang</span>
+            <span class="mood-chip" data-mood="sad"     onclick="selectJournalMood(this)">😢 Sedih</span>
+            <span class="mood-chip" data-mood="excited" onclick="selectJournalMood(this)">⚡ Excited</span>
+            <span class="mood-chip" data-mood="calm"    onclick="selectJournalMood(this)">🌿 Tenang</span>
+            <span class="mood-chip" data-mood="angry"   onclick="selectJournalMood(this)">🔥 Marah</span>
+          </div>
+        </div>
+        <textarea
+          id="journal-input"
+          placeholder="Hari ini aku merasa... (tulis apapun yang ada di hatimu)"
+          maxlength="2000"
+        ></textarea>
+        <div id="journal-composer-footer">
+          <span id="journal-char-count">0 / 2000</span>
+          <button id="journal-save-btn" onclick="saveJournal()">
+            <span id="journal-save-text">Simpan</span>
+            <span id="journal-save-spinner" style="display:none;">⟳</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Entries list -->
+      <div id="journal-entries-wrap">
+        <h3 id="journal-entries-title">Entri Sebelumnya</h3>
+        <div id="journal-entries-list">
+          <div id="journal-entries-empty">
+            <span>♩</span>
+            <p>Belum ada entri. Mulai tulis jurnalmu!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ═══════ PROGRAMER ═══════ -->
+  <section id="programer">
+    <h2 class="s-title">The <em>Squad</em></h2>
+    <p class="s-sub">Otak-otak brilian di balik Sonic-Flow.</p>
+    <div id="squad-grid">
+      <!--
+        DEVELOPER NOTE:
+        Ganti emoji placeholder dengan tag <img> kalau sudah punya foto anggota.
+        Contoh: <img src="foto/nama.jpg" style="width:100%;height:100%;object-fit:cover;" />
+        Data squad bisa diubah di array `squadData` di bagian script bawah.
+      -->
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ═══════ INFO ═══════ -->
+  <section id="info">
+    <div id="info-grid">
+      <div class="info-col">
+        <h3>Tentang Sonic-Flow</h3>
+        <p>Sonic-Flow adalah platform pengalaman musik yang dirancang untuk menghubungkan emosi kamu dengan soundtrack yang tepat. Dibangun dengan penuh semangat, ditenagai oleh kode yang bersih.</p>
+        <p style="margin-top:1rem; font-size:0.78rem; opacity:0.5;">© 2025 Sonic-Flow Team. All rights reserved.</p>
+      </div>
+      <div class="info-col">
+        <h3>Navigasi</h3>
+        <a href="#home">Home</a>
+        <a href="#musik">Music Moods</a>
+        <a href="#minigame">Mini Game</a>
+        <a href="#programer">Our Squad</a>
+        <a href="#info">Info</a>
+      </div>
+      <div class="info-col">
+        <h3>Tech Stack</h3>
+        <p>Next.js · React</p>
+        <p>Tailwind CSS · GSAP</p>
+        <p>Spotify Embed API</p>
+        <p>Vercel Hosting</p>
+      </div>
+    </div>
+    <div id="footer-bottom">
+      <div id="footer-logo">Sonic-Flow</div>
+      <div>Made with ♪ and lots of green coffee</div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
